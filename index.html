@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retro Games Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕹️</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       RETRO GAMES ARCADE - Single File Edition
+       Dark mode, retro 80s-90s neon palette
+       ============================================ */
+
+    :root {
+      --bg-primary: #0a0a1a;
+      --bg-secondary: #12122a;
+      --bg-tertiary: #1a1a3e;
+      --bg-card: #16163a;
+      --bg-elevated: #1e1e4a;
+      --neon-pink: #ff2d95;
+      --neon-cyan: #00f5ff;
+      --neon-green: #39ff14;
+      --neon-yellow: #ffe600;
+      --neon-purple: #bf40ff;
+      --neon-orange: #ff6b35;
+      --text-primary: #e8e8f0;
+      --text-secondary: #a0a0c0;
+      --text-muted: #6a6a8a;
+      --success: #39ff14;
+      --danger: #ff2d55;
+      --border: #2a2a5a;
+      --shadow-neon: 0 0 10px rgba(0,245,255,0.3), 0 0 20px rgba(0,245,255,0.1);
+      --shadow-pink: 0 0 10px rgba(255,45,149,0.3), 0 0 20px rgba(255,45,149,0.1);
+      --font-retro: 'Press Start 2P', monospace;
+      --font-body: 'Inter', -apple-system, sans-serif;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(191,64,255,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(0,245,255,0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(255,45,149,0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #app { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--bg-tertiary); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+
+    /* ---- HEADER ---- */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    .header-left, .header-right { flex: 0 0 auto; min-width: 80px; }
+    .header-center { flex: 1; text-align: center; }
+    .header-title {
+      font-family: var(--font-retro); font-size: 0.8rem;
+      color: var(--neon-cyan); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: 0.25s ease;
+      text-shadow: 0 0 10px rgba(0,245,255,0.5);
+    }
+    .header-title:hover { color: var(--neon-pink); text-shadow: 0 0 10px rgba(255,45,149,0.5); }
+    .header-subtitle { display: block; font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+    .header-badge {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border: 1px solid var(--neon-green);
+      border-radius: 4px; font-family: var(--font-retro);
+      font-size: 0.5rem; color: var(--neon-green);
+      text-shadow: 0 0 5px rgba(57,255,20,0.5);
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--neon-green); animation: pulse 2s infinite;
+    }
+
+    /* ---- BUTTONS ---- */
+    .btn {
+      font-family: var(--font-body); font-weight: 600; font-size: 0.85rem;
+      padding: 8px 16px; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--bg-elevated);
+      color: var(--text-primary); cursor: pointer;
+      transition: 0.25s ease; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn:hover { border-color: var(--neon-cyan); box-shadow: var(--shadow-neon); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-back { font-size: 0.8rem; display: none; }
+    .btn-new-game {
+      background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-elevated));
+      border-color: var(--neon-yellow); color: var(--neon-yellow);
+      font-family: var(--font-retro); font-size: 0.55rem; padding: 8px 20px;
+    }
+    .btn-new-game:hover { box-shadow: 0 0 10px rgba(255,230,0,0.3); }
+    .btn-play-again {
+      background: var(--neon-cyan); color: var(--bg-primary);
+      border-color: var(--neon-cyan); font-weight: 700;
+    }
+    .btn-play-again:hover { background: var(--neon-green); border-color: var(--neon-green); }
+
+    /* ---- MAIN MENU ---- */
+    .main-menu { max-width: 1000px; margin: 0 auto; padding: 32px 24px; animation: fadeIn 0.4s ease; }
+    .menu-hero {
+      text-align: center; padding: 48px 24px; margin-bottom: 32px;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+      border: 1px solid var(--border); border-radius: 16px;
+      position: relative; overflow: hidden;
+    }
+    .menu-hero::before {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(0,245,255,0.03), transparent, rgba(255,45,149,0.03), transparent);
+      animation: rotate 20s linear infinite;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-title {
+      font-family: var(--font-retro); font-size: 1rem;
+      color: var(--text-primary); margin-bottom: 16px; line-height: 2.2;
+    }
+    .hero-pixel { color: var(--neon-pink); margin: 0 8px; animation: blink 1.5s infinite; }
+    .hero-subtitle { font-size: 1rem; color: var(--text-secondary); }
+    .hero-stars { margin-top: 20px; position: relative; z-index: 1; }
+    .hero-stars span { color: var(--neon-yellow); font-size: 1.2rem; margin: 0 6px; animation: twinkle 2s infinite; }
+    .hero-stars span:nth-child(2) { animation-delay: 0.5s; }
+    .hero-stars span:nth-child(3) { animation-delay: 1s; }
+
+    .section-title {
+      font-family: var(--font-retro); font-size: 0.7rem;
+      color: var(--neon-purple); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    /* Games Gallery */
+    .games-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .game-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; cursor: pointer;
+      transition: 0.25s ease; position: relative; overflow: hidden;
+    }
+    .game-card:hover { border-color: var(--neon-cyan); transform: translateY(-4px); box-shadow: var(--shadow-neon); }
+    .game-card-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .game-card-title { font-family: var(--font-retro); font-size: 0.7rem; color: var(--text-primary); margin-bottom: 8px; }
+    .game-card-desc { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+    .game-card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .game-card-meta { font-size: 0.75rem; color: var(--text-muted); }
+    .game-card-play { font-family: var(--font-retro); font-size: 0.55rem; color: var(--neon-green); text-shadow: 0 0 5px rgba(57,255,20,0.5); }
+
+    /* Coming Soon */
+    .coming-soon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+    .coming-soon-card {
+      background: var(--bg-card); border: 1px dashed var(--border);
+      border-radius: var(--radius); padding: 20px 12px;
+      text-align: center; opacity: 0.6; transition: 0.25s;
+    }
+    .coming-soon-card:hover { opacity: 0.8; border-color: var(--text-muted); }
+    .coming-soon-icon { font-size: 2rem; margin-bottom: 6px; }
+    .coming-soon-label { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px; }
+    .coming-soon-badge { font-family: var(--font-retro); font-size: 0.4rem; color: var(--text-muted); text-transform: uppercase; }
+
+    /* History */
+    .history-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 24px; margin-top: 24px;
+    }
+    .history-title { font-family: var(--font-retro); font-size: 0.6rem; color: var(--neon-yellow); margin-bottom: 16px; text-transform: uppercase; }
+    .history-empty { font-size: 0.85rem; color: var(--text-muted); font-style: italic; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 8px 12px; background: var(--bg-secondary);
+      border-radius: var(--radius); border-left: 3px solid var(--border);
+    }
+    .history-item.won { border-left-color: var(--neon-green); }
+    .history-item.lost { border-left-color: var(--danger); }
+    .history-icon { font-size: 1.1rem; }
+    .history-info { flex: 1; }
+    .history-game { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block; }
+    .history-meta { font-size: 0.7rem; color: var(--text-muted); }
+    .history-result { text-align: right; }
+    .history-score { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); display: block; }
+    .history-status { font-family: var(--font-retro); font-size: 0.4rem; padding: 2px 6px; border-radius: 3px; }
+    .history-status.win { color: var(--neon-green); background: rgba(57,255,20,0.1); }
+    .history-status.lose { color: var(--danger); background: rgba(255,45,85,0.1); }
+
+    /* Footer */
+    .menu-footer { text-align: center; padding: 40px 0 16px; border-top: 1px solid var(--border); margin-top: 32px; }
+    .footer-text { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* ---- MINESWEEPER ---- */
+    .minesweeper { display: flex; gap: 24px; padding: 24px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+    .ms-sidebar { flex: 0 0 220px; display: flex; flex-direction: column; gap: 12px; }
+    .ms-main { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+    /* Difficulty */
+    .difficulty-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+    }
+    .difficulty-title { font-family: var(--font-retro); font-size: 0.55rem; color: var(--neon-purple); margin-bottom: 12px; text-transform: uppercase; }
+    .difficulty-options { display: flex; flex-direction: column; gap: 6px; }
+    .difficulty-btn {
+      display: flex; flex-direction: column; align-items: flex-start;
+      padding: 8px 12px; background: var(--bg-secondary);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      cursor: pointer; transition: 0.2s; text-align: left; width: 100%;
+    }
+    .difficulty-btn:hover { border-color: var(--neon-cyan); background: var(--bg-tertiary); }
+    .difficulty-btn.active { border-color: var(--neon-cyan); background: rgba(0,245,255,0.08); box-shadow: inset 0 0 10px rgba(0,245,255,0.1); }
+    .difficulty-btn .d-label { font-weight: 600; font-size: 0.8rem; color: var(--text-primary); }
+    .difficulty-btn.active .d-label { color: var(--neon-cyan); }
+    .difficulty-btn .d-desc { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Controls Info */
+    .controls-panel {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px;
+    }
+    .controls-title { font-family: var(--font-retro); font-size: 0.55rem; color: var(--neon-orange); margin-bottom: 12px; text-transform: uppercase; }
+    .controls-list { list-style: none; }
+    .controls-list li { font-size: 0.78rem; color: var(--text-secondary); padding: 3px 0 3px 16px; position: relative; }
+    .controls-list li::before { content: '▸'; position: absolute; left: 0; color: var(--neon-orange); }
+
+    /* Status Bar */
+    .ms-status-bar {
+      display: flex; align-items: center; justify-content: center;
+      gap: 20px; padding: 12px 20px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); width: 100%; max-width: 620px;
+      flex-wrap: wrap;
+    }
+    .ms-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .ms-stat-icon { font-size: 1rem; }
+    .ms-stat-value { font-family: var(--font-retro); font-size: 0.6rem; color: var(--neon-cyan); }
+    .ms-stat-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
+
+    /* Game Message */
+    .ms-message {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; border-radius: var(--radius-lg);
+      animation: slideDown 0.3s ease; width: 100%; max-width: 620px; justify-content: center;
+    }
+    .ms-message.win { background: rgba(57,255,20,0.1); border: 1px solid var(--neon-green); }
+    .ms-message.lose { background: rgba(255,45,85,0.1); border: 1px solid var(--danger); }
+    .ms-message-icon { font-size: 1.5rem; }
+    .ms-message-text { font-family: var(--font-retro); font-size: 0.55rem; color: var(--text-primary); }
+
+    /* Board */
+    .ms-board {
+      display: grid; gap: 1px;
+      background: var(--bg-secondary); border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 2px;
+      max-width: 100%; overflow: auto;
+    }
+    .ms-cell {
+      width: 28px; height: 28px; min-width: 28px; min-height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; border: none;
+      cursor: pointer; transition: background 0.1s; border-radius: 2px;
+      user-select: none; font-family: var(--font-body);
+    }
+    .ms-cell.hidden { background: var(--bg-elevated); border: 1px solid rgba(255,255,255,0.05); }
+    .ms-cell.hidden:hover { background: var(--bg-tertiary); border-color: var(--neon-cyan); }
+    .ms-cell.revealed { background: var(--bg-primary); cursor: default; }
+    .ms-cell.mine { background: rgba(255,45,85,0.2); }
+    .ms-cell.flagged { font-size: 0.8rem; }
+    .ms-cell.count-1 { color: #00f5ff; }
+    .ms-cell.count-2 { color: #39ff14; }
+    .ms-cell.count-3 { color: #ff2d95; }
+    .ms-cell.count-4 { color: #bf40ff; }
+    .ms-cell.count-5 { color: #ff6b35; }
+    .ms-cell.count-6 { color: #00f5ff; }
+    .ms-cell.count-7 { color: #ffe600; }
+    .ms-cell.count-8 { color: #ff2d55; }
+    .ms-cell:disabled { cursor: default; }
+    .ms-cell:disabled.hidden:hover { background: var(--bg-elevated); border-color: rgba(255,255,255,0.05); }
+
+    .ms-hint { font-size: 0.8rem; color: var(--text-muted); font-style: italic; text-align: center; margin-top: 8px; }
+
+    /* ---- ANIMATIONS ---- */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+    @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .minesweeper { flex-direction: column; padding: 16px; }
+      .ms-sidebar { flex: none; width: 100%; flex-direction: row; flex-wrap: wrap; }
+      .ms-sidebar > * { flex: 1; min-width: 200px; }
+      .ms-cell { width: 24px; height: 24px; min-width: 24px; min-height: 24px; font-size: 0.6rem; }
+    }
+    @media (max-width: 600px) {
+      .header { padding: 8px 12px; }
+      .header-title { font-size: 0.6rem; }
+      .header-right { display: none; }
+      .main-menu { padding: 16px; }
+      .hero-title { font-size: 0.75rem; }
+      .games-gallery { grid-template-columns: 1fr; }
+      .ms-status-bar { gap: 10px; padding: 8px; }
+      .ms-cell { width: 22px; height: 22px; min-width: 22px; min-height: 22px; font-size: 0.55rem; }
+      .btn-back { display: inline-flex; }
+    }
+    @media (min-width: 601px) {
+      .btn-back { display: inline-flex; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // ============================================
+    // RETRO GAMES ARCADE - Complete Game Engine
+    // Single-file vanilla JS implementation
+    // ============================================
+
+    // ---- STATE MANAGEMENT ----
+    const State = {
+      view: 'menu', // 'menu' | 'game'
+      currentGame: null,
+      difficulty: 'easy',
+      history: JSON.parse(localStorage.getItem('retro_arcade_history') || '[]').slice(0, 5),
+    };
+
+    function saveHistory() {
+      localStorage.setItem('retro_arcade_history', JSON.stringify(State.history));
+    }
+
+    function addToHistory(entry) {
+      State.history.unshift(entry);
+      State.history = State.history.slice(0, 5);
+      saveHistory();
+    }
+
+    // ---- UTILITY FUNCTIONS ----
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function formatScore(score) {
+      return score.toLocaleString();
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      if (diffMins < 1) return 'Agora';
+      if (diffMins < 60) return `${diffMins}m atrás`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24) return `${diffHours}h atrás`;
+      return date.toLocaleDateString('pt-BR');
+    }
+
+    function calculateScore(revealedCells, totalSafe, timeSeconds, difficulty, won) {
+      const multipliers = { easy: 1, medium: 1.5, hard: 2.5, expert: 4 };
+      const mult = multipliers[difficulty] || 1;
+      if (!won) {
+        return Math.round((revealedCells / totalSafe) * 100 * mult);
+      }
+      const maxTimes = { easy: 120, medium: 300, hard: 600, expert: 900 };
+      const maxTime = maxTimes[difficulty] || 300;
+      const timeBonus = timeSeconds >= maxTime ? 0 : Math.round((1 - timeSeconds / maxTime) * 500);
+      return Math.round((1000 + timeBonus) * mult);
+    }
+
+    // ---- GAME CONFIGS ----
+    const GAMES = {
+      minesweeper: {
+        id: 'minesweeper',
+        name: 'Minesweeper',
+        description: 'Limpe o campo minado sem detonar nenhuma mina. Use lógica para marcar as células perigosas.',
+        icon: '💣',
+        difficulties: {
+          easy: { label: 'Fácil', desc: '9×9, 10 minas', rows: 9, cols: 9, mines: 10 },
+          medium: { label: 'Médio', desc: '16×16, 40 minas', rows: 16, cols: 16, mines: 40 },
+          hard: { label: 'Difícil', desc: '16×30, 99 minas', rows: 16, cols: 30, mines: 99 },
+          expert: { label: 'Expert', desc: '20×30, 145 minas', rows: 20, cols: 30, mines: 145 },
+        },
+        controls: [
+          'Clique esquerdo — Revelar célula',
+          'Clique direito — Colocar/remover bandeira',
+          'Revele todas as células seguras para vencer',
+          'Acertar uma mina encerra o jogo',
+        ],
+      },
+    };
+
+    // ---- MINESWEEPER LOGIC ----
+    const Minesweeper = {
+      board: [],
+      rows: 9,
+      cols: 9,
+      mineCount: 10,
+      status: 'idle', // idle, playing, won, lost
+      time: 0,
+      timer: null,
+      minesPlaced: false,
+
+      init(difficulty) {
+        const cfg = GAMES.minesweeper.difficulties[difficulty];
+        this.rows = cfg.rows;
+        this.cols = cfg.cols;
+        this.mineCount = cfg.mines;
+        this.status = 'idle';
+        this.time = 0;
+        this.minesPlaced = false;
+        this.stopTimer();
+        this.board = [];
+        for (let r = 0; r < this.rows; r++) {
+          const row = [];
+          for (let c = 0; c < this.cols; c++) {
+            row.push({ row: r, col: c, isMine: false, isRevealed: false, isFlagged: false, adjacent: 0 });
+          }
+          this.board.push(row);
+        }
+      },
+
+      placeMines(safeR, safeC) {
+        const safeCells = new Set();
+        for (let dr = -1; dr <= 1; dr++)
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = safeR + dr, nc = safeC + dc;
+            if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols)
+              safeCells.add(`${nr},${nc}`);
+          }
+        let placed = 0;
+        while (placed < this.mineCount) {
+          const r = Math.floor(Math.random() * this.rows);
+          const c = Math.floor(Math.random() * this.cols);
+          if (!this.board[r][c].isMine && !safeCells.has(`${r},${c}`)) {
+            this.board[r][c].isMine = true;
+            placed++;
+          }
+        }
+        // Calculate adjacents
+        for (let r = 0; r < this.rows; r++)
+          for (let c = 0; c < this.cols; c++)
+            if (!this.board[r][c].isMine)
+              this.board[r][c].adjacent = this.countAdjacent(r, c);
+        this.minesPlaced = true;
+      },
+
+      countAdjacent(row, col) {
+        let count = 0;
+        for (let dr = -1; dr <= 1; dr++)
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = row + dr, nc = col + dc;
+            if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols && this.board[nr][nc].isMine)
+              count++;
+          }
+        return count;
+      },
+
+      reveal(row, col) {
+        if (this.status === 'won' || this.status === 'lost') return;
+        const cell = this.board[row][col];
+        if (cell.isRevealed || cell.isFlagged) return;
+
+        if (!this.minesPlaced) {
+          this.placeMines(row, col);
+          this.status = 'playing';
+          this.startTimer();
+        }
+
+        if (cell.isMine) {
+          cell.isRevealed = true;
+          this.status = 'lost';
+          this.revealAllMines();
+          this.stopTimer();
+          this.recordResult(false);
+          renderGame();
+          return;
+        }
+
+        // Flood fill
+        const stack = [[row, col]];
+        const visited = new Set();
+        while (stack.length > 0) {
+          const [r, c] = stack.pop();
+          const key = `${r},${c}`;
+          if (visited.has(key)) continue;
+          visited.add(key);
+          const cur = this.board[r][c];
+          if (cur.isFlagged || cur.isMine) continue;
+          cur.isRevealed = true;
+          if (cur.adjacent === 0) {
+            for (let dr = -1; dr <= 1; dr++)
+              for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < this.rows && nc >= 0 && nc < this.cols && !this.board[nr][nc].isRevealed && !this.board[nr][nc].isFlagged)
+                  stack.push([nr, nc]);
+              }
+          }
+        }
+
+        if (this.checkWin()) {
+          this.status = 'won';
+          this.stopTimer();
+          this.recordResult(true);
+        }
+        renderGame();
+      },
+
+      toggleFlag(row, col) {
+        if (this.status === 'won' || this.status === 'lost' || this.status === 'idle') return;
+        const cell = this.board[row][col];
+        if (cell.isRevealed) return;
+        cell.isFlagged = !cell.isFlagged;
+        renderGame();
+      },
+
+      revealAllMines() {
+        for (const row of this.board)
+          for (const cell of row)
+            if (cell.isMine) cell.isRevealed = true;
+      },
+
+      checkWin() {
+        for (const row of this.board)
+          for (const cell of row)
+            if (!cell.isMine && !cell.isRevealed) return false;
+        return true;
+      },
+
+      countFlags() {
+        let n = 0;
+        for (const row of this.board)
+          for (const cell of row)
+            if (cell.isFlagged) n++;
+        return n;
+      },
+
+      countRevealed() {
+        let n = 0;
+        for (const row of this.board)
+          for (const cell of row)
+            if (cell.isRevealed && !cell.isMine) n++;
+        return n;
+      },
+
+      getTotalSafe() {
+        return this.rows * this.cols - this.mineCount;
+      },
+
+      startTimer() {
+        this.stopTimer();
+        this.timer = setInterval(() => {
+          this.time++;
+          updateTimerDisplay();
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      },
+
+      recordResult(won) {
+        const score = calculateScore(this.countRevealed(), this.getTotalSafe(), this.time, State.difficulty, won);
+        addToHistory({
+          gameId: 'minesweeper',
+          gameName: 'Minesweeper',
+          icon: '💣',
+          difficulty: State.difficulty,
+          won,
+          score,
+          time: this.time,
+          date: new Date().toISOString(),
+        });
+      },
+    };
+
+    // ---- RENDERING ----
+    const app = document.getElementById('app');
+
+    function render() {
+      if (State.view === 'menu') renderMenu();
+      else if (State.view === 'game') renderGame();
+    }
+
+    function renderMenu() {
+      const historyHTML = State.history.length === 0
+        ? '<p class="history-empty">Nenhuma partida ainda. Comece a jogar!</p>'
+        : `<div class="history-list">${State.history.map(h => `
+          <div class="history-item ${h.won ? 'won' : 'lost'}">
+            <span class="history-icon">${h.icon || '💣'}</span>
+            <div class="history-info">
+              <span class="history-game">${h.gameName || 'Minesweeper'}</span>
+              <span class="history-meta">${h.difficulty} · ${formatTime(h.time)}</span>
+            </div>
+            <div class="history-result">
+              <span class="history-score">${formatScore(h.score)} pts</span>
+              <span class="history-status ${h.won ? 'win' : 'lose'}">${h.won ? 'WIN' : 'LOSS'}</span>
+            </div>
+          </div>`).join('')}</div>`;
+
+      app.innerHTML = `
+        <header class="header">
+          <div class="header-left"></div>
+          <div class="header-center">
+            <h1 class="header-title">🎮 <span>Retro Games Arcade</span></h1>
+          </div>
+          <div class="header-right">
+            <div class="header-badge"><span class="badge-dot"></span> ARCADE</div>
+          </div>
+        </header>
+        <div class="main-menu">
+          <section class="menu-hero">
+            <div class="hero-content">
+              <h2 class="hero-title"><span class="hero-pixel">■</span> Bem-vindo ao Arcade <span class="hero-pixel">■</span></h2>
+              <p class="hero-subtitle">Escolha um jogo e teste suas habilidades. Bata seus recordes!</p>
+            </div>
+            <div class="hero-stars"><span>✦</span><span>✦</span><span>✦</span></div>
+          </section>
+
+          <section>
+            <h3 class="section-title">🎮 Jogos</h3>
+            <div class="games-gallery">
+              <div class="game-card" onclick="startGameView('minesweeper')">
+                <div class="game-card-icon">💣</div>
+                <h4 class="game-card-title">Minesweeper</h4>
+                <p class="game-card-desc">Limpe o campo minado sem detonar nenhuma mina. Use lógica para marcar as células perigosas.</p>
+                <div class="game-card-footer">
+                  <span class="game-card-meta">4 níveis de dificuldade</span>
+                  <span class="game-card-play">PLAY ▶</span>
+                </div>
+              </div>
+            </div>
+            <div class="coming-soon-grid">
+              <div class="coming-soon-card">
+                <div class="coming-soon-icon">🐍</div>
+                <span class="coming-soon-label">Snake</span>
+                <span class="coming-soon-badge">Em Breve</span>
+              </div>
+              <div class="coming-soon-card">
+                <div class="coming-soon-icon">🧱</div>
+                <span class="coming-soon-label">Tetris</span>
+                <span class="coming-soon-badge">Em Breve</span>
+              </div>
+              <div class="coming-soon-card">
+                <div class="coming-soon-icon">🏓</div>
+                <span class="coming-soon-label">Pong</span>
+                <span class="coming-soon-badge">Em Breve</span>
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <div class="history-panel">
+              <h4 class="history-title">📋 Partidas Recentes</h4>
+              ${historyHTML}
+            </div>
+          </section>
+
+          <footer class="menu-footer">
+            <p class="footer-text">Retro Games Arcade · Feito com ❤️ · Sem moedas necessárias 🎰</p>
+          </footer>
+        </div>
+      `;
+    }
+
+    function renderGame() {
+      const game = GAMES[State.currentGame];
+      const cfg = game.difficulties[State.difficulty];
+      const ms = Minesweeper;
+      const flags = ms.countFlags();
+      const minesLeft = ms.mineCount - flags;
+      const statusEmoji = ms.status === 'won' ? '😎' : ms.status === 'lost' ? '😵' : '🙂';
+
+      // Build board HTML
+      let boardHTML = '';
+      for (let r = 0; r < ms.rows; r++) {
+        for (let c = 0; c < ms.cols; c++) {
+          const cell = ms.board[r][c];
+          let cls = 'ms-cell';
+          let content = '';
+          if (cell.isRevealed) {
+            cls += ' revealed';
+            if (cell.isMine) { cls += ' mine'; content = '💥'; }
+            else if (cell.adjacent > 0) { cls += ` count-${cell.adjacent}`; content = cell.adjacent; }
+          } else {
+            cls += ' hidden';
+            if (cell.isFlagged) { cls += ' flagged'; content = '🚩'; }
+          }
+          const disabled = (ms.status === 'won' || ms.status === 'lost') ? 'disabled' : '';
+          boardHTML += `<button class="${cls}" ${disabled} data-r="${r}" data-c="${c}">${content}</button>`;
+        }
+      }
+
+      // Build difficulty buttons
+      let diffHTML = '';
+      for (const [key, d] of Object.entries(game.difficulties)) {
+        diffHTML += `<button class="difficulty-btn ${State.difficulty === key ? 'active' : ''}" onclick="changeDifficulty('${key}')">
+          <span class="d-label">${d.label}</span>
+          <span class="d-desc">${d.desc}</span>
+        </button>`;
+      }
+
+      // Controls
+      const controlsHTML = game.controls.map(c => `<li>${c}</li>`).join('');
+
+      // Message
+      let messageHTML = '';
+      if (ms.status === 'won') {
+        messageHTML = `<div class="ms-message win">
+          <span class="ms-message-icon">🏆</span>
+          <span class="ms-message-text">Você Venceu! Tempo: ${formatTime(ms.time)}</span>
+          <button class="btn btn-play-again" onclick="resetCurrentGame()">Jogar Novamente</button>
+        </div>`;
+      } else if (ms.status === 'lost') {
+        messageHTML = `<div class="ms-message lose">
+          <span class="ms-message-icon">💥</span>
+          <span class="ms-message-text">Game Over! Mina detonada!</span>
+          <button class="btn btn-play-again" onclick="resetCurrentGame()">Jogar Novamente</button>
+        </div>`;
+      }
+
+      app.innerHTML = `
+        <header class="header">
+          <div class="header-left">
+            <button class="btn btn-back" onclick="goToMenu()">◀ Menu</button>
+          </div>
+          <div class="header-center">
+            <h1 class="header-title" onclick="goToMenu()">🎮 <span>Retro Games Arcade</span></h1>
+            <span class="header-subtitle">${game.icon} ${game.name}</span>
+          </div>
+          <div class="header-right">
+            <div class="header-badge"><span class="badge-dot"></span> ARCADE</div>
+          </div>
+        </header>
+        <div class="minesweeper">
+          <div class="ms-sidebar">
+            <div class="difficulty-panel">
+              <h4 class="difficulty-title">Dificuldade</h4>
+              <div class="difficulty-options">${diffHTML}</div>
+            </div>
+            <div class="controls-panel">
+              <h4 class="controls-title">🎮 Controles</h4>
+              <ul class="controls-list">${controlsHTML}</ul>
+            </div>
+          </div>
+          <div class="ms-main">
+            <div class="ms-status-bar">
+              <div class="ms-stat"><span class="ms-stat-icon">💣</span><span class="ms-stat-value" id="mines-left">${minesLeft}</span><span class="ms-stat-label">Minas</span></div>
+              <div class="ms-stat"><span class="ms-stat-icon">⏱️</span><span class="ms-stat-value" id="timer-display">${formatTime(ms.time)}</span><span class="ms-stat-label">Tempo</span></div>
+              <button class="btn btn-new-game" onclick="resetCurrentGame()">${statusEmoji} Novo Jogo</button>
+              <div class="ms-stat"><span class="ms-stat-icon">🚩</span><span class="ms-stat-value" id="flag-count">${flags}</span><span class="ms-stat-label">Bandeiras</span></div>
+              <div class="ms-stat"><span class="ms-stat-icon">📊</span><span class="ms-stat-value">${ms.rows}×${ms.cols}</span><span class="ms-stat-label">Grid</span></div>
+            </div>
+            ${messageHTML}
+            <div class="ms-board" id="game-board" style="grid-template-columns: repeat(${ms.cols}, 1fr); grid-template-rows: repeat(${ms.rows}, 1fr);">
+              ${boardHTML}
+            </div>
+            ${ms.status === 'idle' ? '<p class="ms-hint">Clique em qualquer célula para iniciar. O primeiro clique é sempre seguro!</p>' : ''}
+          </div>
+        </div>
+      `;
+
+      // Attach board events
+      const board = document.getElementById('game-board');
+      board.addEventListener('click', handleBoardClick);
+      board.addEventListener('contextmenu', handleBoardRightClick);
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = formatTime(Minesweeper.time);
+    }
+
+    // ---- EVENT HANDLERS ----
+    function startGameView(gameId) {
+      State.view = 'game';
+      State.currentGame = gameId;
+      Minesweeper.init(State.difficulty);
+      render();
+    }
+
+    function goToMenu() {
+      State.view = 'menu';
+      Minesweeper.stopTimer();
+      render();
+    }
+
+    function changeDifficulty(diff) {
+      State.difficulty = diff;
+      Minesweeper.init(diff);
+      renderGame();
+    }
+
+    function resetCurrentGame() {
+      Minesweeper.init(State.difficulty);
+      renderGame();
+    }
+
+    function handleBoardClick(e) {
+      const btn = e.target.closest('.ms-cell');
+      if (!btn) return;
+      const r = parseInt(btn.dataset.r);
+      const c = parseInt(btn.dataset.c);
+      Minesweeper.reveal(r, c);
+    }
+
+    function handleBoardRightClick(e) {
+      e.preventDefault();
+      const btn = e.target.closest('.ms-cell');
+      if (!btn) return;
+      const r = parseInt(btn.dataset.r);
+      const c = parseInt(btn.dataset.c);
+      Minesweeper.toggleFlag(r, c);
+    }
+
+    // ---- INITIAL RENDER ----
+    render();
+  </script>
+</body>
+</html>
